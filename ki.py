@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 #*************************************************
 # Description : Kubectl Pro
-# Version     : 7.1
+# Version     : 7.2
 #*************************************************
 from collections import deque, Counter
 from ast import literal_eval
@@ -157,6 +157,11 @@ def cmp_file(f1, f2):
                 return False
             if not b1 and not b2:
                 return True
+
+def config_name(config: str):
+    """kubeconfig 在 ~/.kube 下的相对路径，如 kubeconfig-hongkong；按关键字匹配集群时使用，避免家目录路径（/home/...）被误匹配"""
+    prefix = home + "/.kube/"
+    return config[len(prefix):] if config.startswith(prefix) else config.split("/")[-1]
 
 def confirm_action(caution):
     try:
@@ -496,14 +501,14 @@ def get_config(config_lines: list, ns: str):
     if real_current and real_current in config_lines:
         config_lines.remove(real_current)
 
-    matching_configs = [config for config in config_lines if ns in config]
+    matching_configs = [config for config in config_lines if ns in config_name(config)]
 
     if not matching_configs:
         return current_config
 
     def score_config(config):
         base_score = dc.get(config, 0)
-        match_score = len(set(config.lower()) & set(ns.lower())) / len(set(ns.lower()))
+        match_score = len(set(config_name(config).lower()) & set(ns.lower())) / len(set(ns.lower()))
         history_score = len(history_lines) - history_lines.index(config) if config in history_lines else 0
         total_score = base_score * 0.5 + match_score * 0.3 + history_score * 0.2
         return total_score
@@ -780,7 +785,8 @@ def info_w(k8s_path: str,result_lines: list):
             else:
                 k8s_str = '-'.join(k8s_dir.split('-')[0:-1])
             if result_lines:
-                config = find_optimal(result_lines,k8s_str) if k8s_str else None
+                names = {config_name(e): e for e in result_lines}
+                config = names.get(find_optimal(list(names),k8s_str)) if k8s_str else None
                 if config and os.path.exists(session_config) and config not in {session_config,current_config}:
                     switch_kubeconfig(config)
                     print("\033[1;95m{}\033[0m".format("[ "+config.split("/")[-1]+" ]"))
@@ -1323,7 +1329,7 @@ def ki():
                     pattern = ""
                     res = None
                     while True:
-                        config_struct[1] = [x for x in config_struct[1] if x.find(pattern) >= 0] if pattern else config_struct[1]
+                        config_struct[1] = [x for x in config_struct[1] if pattern in config_name(x)] if pattern else config_struct[1]
                         if config_struct[1]:
                             for n,e in enumerate(config_struct[1]):
                                 if cmp_file(e,session_config):

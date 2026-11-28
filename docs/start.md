@@ -6,7 +6,7 @@
 curl xabc.io/ki | bash
 ```
 
-上面指令将下载安装两个文件 `/usr/local/bin/ki`和`/etc/profile.d/zki.sh`,当然也可以手动下载 [github.com/ywgx/ki](https://github.com/ywgx/ki) ,根据自己的习惯放到可以执行的路径即可
+上面指令将把 `ki`、[`di`](di)、`kl` 安装到 `/usr/local/bin`,并安装终端集成脚本 `/etc/profile.d/zki.sh`,重新登录终端后生效;当然也可以手动下载 [github.com/ywgx/ki](https://github.com/ywgx/ki) ,根据自己的习惯放到可以执行的路径即可
 
 !> 需要注意的是默认 `ki` 的解释器路径是`/usr/bin/python3`,请查看你所在主机 python3 所在路径,如有差异,请修改 `/usr/local/bin/ki` 第一行`#!/usr/bin/python3
 `即可

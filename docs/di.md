@@ -12,22 +12,22 @@ curl -o /usr/local/bin/di https://raw.githubusercontent.com/ywgx/ki/main/di.py &
 
 ## 用法
 
-- `di` 列出运行中的容器,按名称排序,序号稳定
+- `di` 列出运行中的容器,按创建时间排序,最新的容器在最下面,离输入位置最近
 - `di -a` 列出全部容器,包含已停止的
 - `di api` 列出名称匹配 api 的容器
 - `di api l 200` / `di web r` / `di [` 不进入列表,直接执行动作,命令的退出码会原样返回
 
 ```
 docker ps
-0  api ^ ]       Up 2 days             registry.local/api:1.4  :8080     3f2a8b21aadc
-1  api-redis     Up 2 days             redis:alpine                      1e142ac9284b
-2  web [         Up 5 hours            nginx:alpine            :80,:443  ea3d9400455c
-3  web-postgres  Up 3 weeks (healthy)  postgres:16                       53e27bbc6312
+0  web-postgres  Up 3 weeks (healthy)  postgres:16
+1  api-redis     Up 2 days             redis:alpine
+2  api ^ ]       Up 2 days             registry.local/api:1.4  :8080
+3  web [         Up 5 hours            nginx:alpine            :80,:443
 [ Containers: 4 ] [ 11:05:41 ]
 select:
 ```
 
-列表依次是序号、名称、状态、镜像、宿主机端口、ID,终端较窄时自动截断镜像名、隐藏 ID;状态 healthy 绿色、unhealthy 和 Restarting 红色、starting 黄色
+列表依次是序号、名称、状态、镜像、宿主机端口,终端较窄时自动截断镜像名;状态 healthy 绿色、unhealthy 和 Restarting 红色、starting 黄色
 
 ## 选择
 
@@ -38,7 +38,7 @@ select:
 | `$index` | 列表序号 |
 | `名称` | 名称完全匹配或唯一匹配,如 `api l`、`web-postgres r`;匹配到多个时自动过滤,再选择序号 |
 | `/feature` | 名称中紫色高亮的特征串,只出现在这一个名称里 |
-| `:` | 列表中的最后一个 |
+| `:` | 列表中的最后一个,也就是最新的容器 |
 | `^` | 上一次操作的容器,以黄色 `^` 标记 |
 | `[` `]` | 最常用 / 次常用的容器,以红色 `[` 蓝色 `]` 标记,默认动作是查看日志 |
 | `;` `~` `@` `#` 等 | 最常用的容器,默认动作是进入容器 |
@@ -71,9 +71,11 @@ select:
 
 ## 调试 shell
 
-distroless、scratch 等精简镜像里没有 sh, di 会启动一个调试容器,共享目标容器的进程和网络命名空间,可以用 ps、netstat、wget 排查问题,目标容器的文件系统在 `/proc/1/root`
+distroless、scratch 等精简镜像里没有 sh,进入失败时 di 会自动启动一个调试容器,共享目标容器的进程和网络命名空间,可以用 ps、netstat、wget 排查问题,目标容器的文件系统在 `/proc/1/root`
 
 ```
+docker exec -it api sh -c 'command -v bash >/dev/null && exec bash || exec sh'
+OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH: unknown
 docker run --rm -it --pid container:api --network container:api --cap-add SYS_PTRACE -e 'PS1=[debug:api] \w # ' --entrypoint sh busybox:latest -c 'cd /proc/1/root 2>/dev/null; exec sh'
 api has no shell, debug shell via busybox:latest: shares PID / network with api, its filesystem is /proc/1/root
 [debug:api] /proc/1/root # ps

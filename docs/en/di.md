@@ -12,22 +12,22 @@ curl -o /usr/local/bin/di https://raw.githubusercontent.com/ywgx/ki/main/di.py &
 
 ## Usage
 
-- `di` lists running containers, sorted by name so indexes are stable
+- `di` lists running containers ordered by creation time, the newest at the bottom, next to the prompt
 - `di -a` lists all containers, including stopped ones
 - `di api` lists containers whose name matches api
 - `di api l 200` / `di web r` / `di [` runs the action directly without the list, the command's exit code is returned as is
 
 ```
 docker ps
-0  api ^ ]       Up 2 days             registry.local/api:1.4  :8080     3f2a8b21aadc
-1  api-redis     Up 2 days             redis:alpine                      1e142ac9284b
-2  web [         Up 5 hours            nginx:alpine            :80,:443  ea3d9400455c
-3  web-postgres  Up 3 weeks (healthy)  postgres:16                       53e27bbc6312
+0  web-postgres  Up 3 weeks (healthy)  postgres:16
+1  api-redis     Up 2 days             redis:alpine
+2  api ^ ]       Up 2 days             registry.local/api:1.4  :8080
+3  web [         Up 5 hours            nginx:alpine            :80,:443
 [ Containers: 4 ] [ 11:05:41 ]
 select:
 ```
 
-Columns are index, name, status, image, host ports and ID; in a narrow terminal the image name is truncated and the ID hidden. Status is green when healthy, red when unhealthy or Restarting, yellow when starting.
+Columns are index, name, status, image and host ports; in a narrow terminal the image name is truncated. Status is green when healthy, red when unhealthy or Restarting, yellow when starting.
 
 ## Selection
 
@@ -38,7 +38,7 @@ Type `target [action] [args]` at `select:`
 | `$index` | Index in the list |
 | `name` | Exact or unique name match, e.g. `api l`, `web-postgres r`; with multiple matches the list is filtered so you can pick an index |
 | `/feature` | The purple feature string in a name, which appears in only that name |
-| `:` | The last one in the list |
+| `:` | The last one in the list, i.e. the newest container |
 | `^` | The last operated container, marked with a yellow `^` |
 | `[` `]` | Most / 2nd most used container, marked with a red `[` and a blue `]`, default action: logs |
 | `;` `~` `@` `#` etc. | Most used container, default action: enter |
@@ -71,9 +71,11 @@ Type `target [action] [args]` at `select:`
 
 ## Debug Shell
 
-Minimal images such as distroless or scratch have no sh, so di starts a debug container sharing the target container's process and network namespaces. Use ps, netstat and wget to troubleshoot, the target container's filesystem is at `/proc/1/root`.
+Minimal images such as distroless or scratch have no sh, so when entering fails di automatically starts a debug container sharing the target container's process and network namespaces. Use ps, netstat and wget to troubleshoot, the target container's filesystem is at `/proc/1/root`.
 
 ```
+docker exec -it api sh -c 'command -v bash >/dev/null && exec bash || exec sh'
+OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH: unknown
 docker run --rm -it --pid container:api --network container:api --cap-add SYS_PTRACE -e 'PS1=[debug:api] \w # ' --entrypoint sh busybox:latest -c 'cd /proc/1/root 2>/dev/null; exec sh'
 api has no shell, debug shell via busybox:latest: shares PID / network with api, its filesystem is /proc/1/root
 [debug:api] /proc/1/root # ps

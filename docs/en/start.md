@@ -6,7 +6,7 @@ We recommend installing `ki` globally on your Linux host where you manage k8s da
 curl xabc.io/ki | bash
 ```
 
-This command will download and install two files: `/usr/local/bin/ki` and `/etc/profile.d/zki.sh`. You can also manually download from [github.com/ywgx/ki](https://github.com/ywgx/ki) and place it in your preferred executable path.
+This command installs `ki`, [`di`](en/di) and `kl` into `/usr/local/bin`, plus the shell integration `/etc/profile.d/zki.sh`, which takes effect after you log in again. You can also manually download from [github.com/ywgx/ki](https://github.com/ywgx/ki) and place it in your preferred executable path.
 
 !> Note: The default interpreter path for `ki` is `/usr/bin/python3`. Please check your host's python3 path and modify the first line `#!/usr/bin/python3` in `/usr/local/bin/ki` if needed.
 

@@ -1,21 +1,23 @@
 # di
 
-> **Docker Pro, manage Docker containers the same interactive way as ki**
+> **Docker Pro: manage Docker containers in the same interactive way as ki**
 
 ## Install
+
+di is included when you install ki with `curl xabc.io/ki | bash`. To install it on its own:
 
 ```bash
 curl -o /usr/local/bin/di https://raw.githubusercontent.com/ywgx/ki/main/di.py && chmod +x /usr/local/bin/di
 ```
 
-!> Like ki, the default interpreter path is `/usr/bin/python3`, Python 3.6 or later is supported
+!> Like ki, the default interpreter path is `/usr/bin/python3`, and Python 3.6 or later is supported.
 
 ## Usage
 
 - `di` lists running containers ordered by creation time, the newest at the bottom, next to the prompt
 - `di -a` lists all containers, including stopped ones
 - `di api` lists containers whose name matches api
-- `di api l 200` / `di web r` / `di [` runs the action directly without the list, the command's exit code is returned as is
+- `di api l 200`, `di web r` and `di [` run the action directly without showing the list, and return the command's exit code as is
 
 ```
 docker ps
@@ -31,7 +33,7 @@ Columns are index, name, status, image and host ports; in a narrow terminal the 
 
 ## Selection
 
-Type `target [action] [args]` at `select:`
+Type `target [action] [args]` at `select:`.
 
 | Target | Description |
 |---|---|
@@ -46,7 +48,7 @@ Type `target [action] [args]` at `select:`
 | Action | Description |
 |---|---|
 | (none) | Enter the container: bash, then sh, then a debug shell; show logs if it is not running |
-| `l` / `l 500` / `500` | Real-time logs, the line count is remembered, 100 by default |
+| `l` / `l 500` / `500` | Follow logs; the line count is remembered, 100 by default |
 | `l xxx` / `g xxx` / `c xxx` | Filter logs: latest 1024 lines / full log / full log with 10 lines of context |
 | `r` | restart |
 | `stop` / `start` | Stop (confirm) / start |
@@ -67,11 +69,11 @@ Type `target [action] [args]` at `select:`
 | `?` | Show help |
 | `q` / `Ctrl+C` | Quit |
 
-?> Arrow keys edit the input, Up / Down recall previous input, Tab completes container names and actions
+?> Arrow keys edit the input, Up / Down recall previous input, and Tab completes container names and actions.
 
 ## Debug Shell
 
-Minimal images such as distroless or scratch have no sh, so when entering fails di automatically starts a debug container sharing the target container's process and network namespaces. Use ps, netstat and wget to troubleshoot, the target container's filesystem is at `/proc/1/root`.
+Minimal images such as distroless or scratch have no sh, so when entering fails di automatically starts a debug container sharing the target container's process and network namespaces. Use ps, netstat and wget to troubleshoot; the target container's filesystem is at `/proc/1/root`.
 
 ```
 docker exec -it api sh -c 'command -v bash >/dev/null && exec bash || exec sh'
@@ -83,7 +85,7 @@ PID   USER     TIME  COMMAND
     1 65532     0:11 ./api
 ```
 
-The debug image is chosen in order: `DI_DEBUG_IMAGE`, a local busybox, alpine or alpine-based image, otherwise busybox is pulled.
+The debug image is chosen in this order: `DI_DEBUG_IMAGE`, then a local busybox, alpine or alpine-based image. If none is found, busybox is pulled.
 
 ## History
 

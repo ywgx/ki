@@ -5,3 +5,5 @@
 - [**Docker**](en/di)
 
 - [**Labs**](en/labs)
+
+- [**Changelog**](en/changelog)

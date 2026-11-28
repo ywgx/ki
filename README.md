@@ -140,7 +140,7 @@ curl -o /usr/local/bin/di https://raw.githubusercontent.com/ywgx/ki/main/di.py &
 - [Getting started](https://ki.xabc.io/#/en/start) – every action, with screenshots
 - [Debugging](https://ki.xabc.io/#/en/debug) – describe, events, debug containers, crash logs
 - [di](https://ki.xabc.io/#/en/di) – Docker Pro
-- [Changelog](https://ki.xabc.io/#/changelog) (Chinese)
+- [Changelog](https://ki.xabc.io/#/en/changelog)
 
 ## Demo
 

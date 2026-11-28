@@ -2,4 +2,4 @@
 
 > **Features Currently Under Development and Testing**
 
-- Web UI with read-only safe operations, simplified daily overview (similar to Rancher's minimalist style)
+- Web UI: safe, read-only operations and a simplified daily overview (in the minimalist style of Rancher)
